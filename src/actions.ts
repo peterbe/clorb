@@ -38,9 +38,8 @@ export async function clorb(name?: string, orbName?: string): Promise<void> {
 	let destination = await getOrbNameFromName(finalName);
 
 	if (currentOrbs[finalName]) {
-		// throw new Error("There is already a clorb with this name");
 		console.error(`There is already a clorb named ${bold(finalName)}`);
-		console.log("");
+		console.log(""); // additional space
 		destination = finalName;
 	} else {
 		if (finalName.startsWith(CLORB_PREFIX)) {
