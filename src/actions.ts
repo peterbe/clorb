@@ -33,24 +33,36 @@ export async function clorb(name?: string, orbName?: string): Promise<void> {
 	const source = orbName || (await getDefaultOrbName());
 
 	const interactiveName = name || (await askName());
-	const destination = await getOrbNameFromName(name || interactiveName);
 
-	const currentOrb = currentOrbs[destination];
-	if (currentOrb) {
-		warn(`Orb ${bold(destination)} already exists`);
-		console.log(`It is currently ${bold(currentOrb.record.state)}.`);
-		console.log("");
-		if (currentOrb.record.state !== "running") {
+	const finalName = name || interactiveName;
+	let destination = await getOrbNameFromName(finalName);
+
+	if (currentOrbs[finalName]) {
+		console.error(`There is already a clorb named ${bold(finalName)}`);
+		console.log(""); // additional space
+		destination = finalName;
+	} else {
+		if (finalName.startsWith(CLORB_PREFIX)) {
+			throw new Error(`Names starting with '${CLORB_PREFIX}' are reserved`);
+		}
+
+		const currentOrb = currentOrbs[destination];
+		if (currentOrb) {
+			warn(`Orb ${bold(destination)} already exists`);
+			console.log(`It is currently ${bold(currentOrb.record.state)}.`);
+			console.log("");
+			if (currentOrb.record.state !== "running") {
+				await askToRunOrb(destination);
+			}
+		} else {
+			console.log(green(`Orb ${bold(destination)} does not exist and will be created.`));
+			console.log("");
+			const spinner = ora(`Cloning ${bold(source)} to ${bold(destination)}`).start();
+			await cloneOrb(source, destination);
+			await rememberClone(destination, source, { name: finalName });
+			spinner.succeed(`Cloned ${bold(source)} to ${bold(destination)}`);
 			await askToRunOrb(destination);
 		}
-	} else {
-		console.log(green(`Orb ${bold(destination)} does not exist and will be created.`));
-		console.log("");
-		const spinner = ora(`Cloning ${bold(source)} to ${bold(destination)}`).start();
-		await cloneOrb(source, destination);
-		await rememberClone(destination, source, { name: name || interactiveName });
-		spinner.succeed(`Cloned ${bold(source)} to ${bold(destination)}`);
-		await askToRunOrb(destination);
 	}
 
 	console.log(`To go into this orb, use:\n\n\t${bold(`orbctl run -m ${destination}`)}`);
