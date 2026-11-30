@@ -121,6 +121,14 @@ export async function list() {
 		console.log("No clorbs found");
 		return;
 	}
+
+	// Sort by newest first
+	clorbs.sort((a, b) => {
+		const dateA = new Date(memory[a]?.date || 0);
+		const dateB = new Date(memory[b]?.date || 0);
+		return dateB.getTime() - dateA.getTime();
+	});
+
 	for (const orbName of clorbs) {
 		const orb = orbs[orbName];
 		if (orb) {
@@ -141,5 +149,7 @@ function prettyPrintOrb(orb: Orb, metadata?: Memory) {
 	if (orb.disk_size) {
 		size = `(${formatBytes(orb.disk_size)})`;
 	}
-	console.log(`${orb.record.name.padEnd(50)} ${state.padEnd(10)} ${grey(created)} ${grey(size)}`);
+	console.log(
+		`${orb.record.name.padEnd(60)} ${state.padEnd(10)} ${grey(created.padEnd(20))} ${grey(size)}`,
+	);
 }
