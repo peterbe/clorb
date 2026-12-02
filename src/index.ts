@@ -3,7 +3,7 @@
 import { Command } from "commander";
 
 import { version } from "../package.json";
-import { clorb, installXbar, list, purge, xbar } from "./actions";
+import { clorb, installXbar, list, purge, stop, xbar } from "./actions";
 import { upgrade } from "./upgrade";
 import { error } from "./utils";
 
@@ -26,6 +26,14 @@ program
 	.option("--debug", "Debug mode (shows traceback)")
 	.action(async (options: { debug: boolean }) => {
 		wrap(purge(), options.debug);
+	});
+
+program
+	.command("_stop")
+	.description("Interactively stop all Orbstack VMs that are running")
+	.option("--debug", "Debug mode (shows traceback)")
+	.action(async (options: { debug: boolean }) => {
+		wrap(stop(), options.debug);
 	});
 
 program

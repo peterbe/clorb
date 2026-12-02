@@ -143,6 +143,16 @@ export async function deleteOrb(orbName: string): Promise<void> {
 		throw new Error(`Failed to delete orb: ${stderr}`);
 	}
 }
+export async function stopOrb(orbName: string, byForce = false): Promise<void> {
+	const cmd = ["orbctl", "stop", orbName];
+	if (byForce) {
+		cmd.push("--force");
+	}
+	const { exitCode, stderr } = await run(cmd);
+	if (exitCode !== 0) {
+		throw new Error(`Failed to stop orb: ${stderr}`);
+	}
+}
 
 export async function getOrbNameFromName(
 	name: string,

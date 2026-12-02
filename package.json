@@ -21,6 +21,7 @@
 		"clorb": "src/index.ts"
 	},
 	"type": "module",
+	"types": "src/index.ts",
 	"publishConfig": {
 		"access": "public"
 	},

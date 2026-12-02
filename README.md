@@ -93,6 +93,12 @@ bash install.sh
 ➜ clorb _list
 ```
 
+### Interactively stop all Orbs
+
+```text
+➜ clorb _stop
+```
+
 ### Install xbar plugin
 
 ```text
