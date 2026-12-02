@@ -1,3 +1,8 @@
+import { existsSync } from "node:fs";
+import { chmod, writeFile } from "node:fs/promises";
+import { homedir } from "node:os";
+import { dirname, join } from "node:path";
+
 import { confirm, input } from "@inquirer/prompts";
 import { formatDistance } from "date-fns";
 import ora from "ora";
@@ -11,6 +16,7 @@ import {
 	formatBytes,
 	getCurrentOrbs,
 	getDefaultOrbName,
+	getExecutablePath,
 	getOrbNameFromName,
 	green,
 	grey,
@@ -148,6 +154,32 @@ export async function list() {
 			prettyPrintOrb(orb, metadata);
 		}
 	}
+}
+
+export async function xbar() {
+	const orbs = await getCurrentOrbs();
+	const countRunning = Object.values(orbs).filter((orb) => orb.record.state === "running").length;
+	console.log(`${countRunning} running orb${countRunning === 1 ? "" : "s"}`);
+	console.log("---");
+	for (const [name, orb] of Object.entries(orbs)) {
+		const icon = orb.record.state === "running" ? "🟢" : "◾";
+		console.log(`${icon} ${name}`);
+	}
+}
+
+export async function installXbar() {
+	const pluginsDir = join(homedir(), "Library", "Application Support", "xbar", "plugins");
+	if (!existsSync(pluginsDir)) {
+		throw new Error("xbar is currently not installed on this mac");
+	}
+	const orbctlDir = dirname(await getExecutablePath("orbctl"));
+	const filePath = join(pluginsDir, "clorb.1m.sh");
+	await writeFile(
+		filePath,
+		`#!/usr/bin/env bash\n\nexport PATH="${orbctlDir}:$PATH"\n\nclorb _xbar\n`,
+	);
+	await chmod(filePath, 0o755);
+	console.log(green(`Wrote ${bold(filePath)}`));
 }
 
 function prettyPrintOrb(orb: Orb, metadata?: Memory) {

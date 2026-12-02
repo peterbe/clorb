@@ -37,6 +37,7 @@ What this offers beyond `orbctl clone ...` is:
   input was
 - the `_purge` command is interactive and makes it easy to clean up cloned orbs
   you haven't used in a long time
+- if you have install the macOS app xbar, you can use `clorb _install_xbar`
 
 ## Install
 
@@ -91,6 +92,15 @@ bash install.sh
 ```text
 ➜ clorb _list
 ```
+
+### Install xbar plugin
+
+```text
+➜ clorb _install_xbar
+```
+
+This should create a file called `~/Library/Application Support/xbar/plugins/clorb.1m.sh`
+which should get picked up by your [xbar](https://xbarapp.com/).
 
 ## Dev
 
