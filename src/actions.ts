@@ -23,6 +23,7 @@ import {
 	italic,
 	type Orb,
 	runOrb,
+	stopOrb,
 	warn,
 } from "./utils";
 
@@ -153,6 +154,44 @@ export async function list() {
 			const metadata = memory[orbName];
 			prettyPrintOrb(orb, metadata);
 		}
+	}
+}
+
+export async function stop() {
+	const orbs = Object.fromEntries(
+		Object.entries(await getCurrentOrbs()).filter(([, orb]) => orb.record.state === "running"),
+	);
+	const memory = await getMemory();
+	const clorbs = Object.keys(orbs);
+	if (clorbs.length === 0) {
+		console.log("No clorbs found");
+		return;
+	}
+
+	// Sort by newest first
+	clorbs.sort((a, b) => {
+		const dateA = new Date(memory[a]?.date || 0);
+		const dateB = new Date(memory[b]?.date || 0);
+		return dateB.getTime() - dateA.getTime();
+	});
+
+	const toStop: string[] = [];
+	for (const orbName of clorbs) {
+		const orb = orbs[orbName];
+		if (orb) {
+			const metadata = memory[orbName];
+			prettyPrintOrb(orb, metadata);
+			if (await askBoolean(`Do you want to stop the orb ${italic(orbName)}?`)) {
+				toStop.push(orbName);
+			}
+		}
+	}
+	if (toStop.length) {
+		const spinner = ora(`Stopping ${toStop.length} orb${toStop.length === 1 ? "" : "s"}`).start();
+		for (const orbName of toStop) {
+			await stopOrb(orbName);
+		}
+		spinner.succeed(`Stopped ${toStop.length} orb${toStop.length === 1 ? "" : "s"}`);
 	}
 }
 
