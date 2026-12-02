@@ -112,6 +112,15 @@ async function run(cmd: string[]): Promise<{ exitCode: number; stdout: string; s
 	return { exitCode, stdout, stderr };
 }
 
+export async function getExecutablePath(name: string): Promise<string> {
+	const { exitCode, stdout, stderr } = await run(["which", name]);
+	const path = stdout.trim();
+	if (exitCode !== 0 || !path) {
+		throw new Error(`Unable to find the executable '${name}' ${stderr.trim()}`.trim());
+	}
+	return path;
+}
+
 export async function getDefaultOrbName(): Promise<string> {
 	const { exitCode, stdout, stderr } = await run(["orbctl", "default"]);
 	if (exitCode !== 0) {

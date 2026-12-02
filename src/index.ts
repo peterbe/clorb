@@ -3,7 +3,7 @@
 import { Command } from "commander";
 
 import { version } from "../package.json";
-import { clorb, list, purge } from "./actions";
+import { clorb, installXbar, list, purge, xbar } from "./actions";
 import { upgrade } from "./upgrade";
 import { error } from "./utils";
 
@@ -34,6 +34,22 @@ program
 	.option("--debug", "Debug mode (shows traceback)")
 	.action(async (options: { debug: boolean }) => {
 		wrap(list(), options.debug);
+	});
+
+program
+	.command("_xbar")
+	.description("Print all Orbstack VMs and their running state (for xbar)")
+	.option("--debug", "Debug mode (shows traceback)")
+	.action(async (options: { debug: boolean }) => {
+		wrap(xbar(), options.debug);
+	});
+
+program
+	.command("_install_xbar")
+	.description("Install the clorb plugin for xbar")
+	.option("--debug", "Debug mode (shows traceback)")
+	.action(async (options: { debug: boolean }) => {
+		wrap(installXbar(), options.debug);
 	});
 
 program
