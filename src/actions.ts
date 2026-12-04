@@ -10,6 +10,7 @@ import ora from "ora";
 
 import { CLORB_PREFIX } from "./constants";
 import { forgetClone, getMemory, type Memory, rememberClone } from "./memory";
+import completionBashScript from "./shell-completion.sh" with { type: "text" };
 import {
 	bold,
 	cloneOrb,
@@ -322,9 +323,6 @@ export async function shellCompletion({
 			// Currently not supported :(
 		}
 	} else {
-		const completionBashScript = await Bun.file(
-			join(import.meta.dir, "shell-completion.sh"),
-		).text();
 		console.log(completionBashScript);
 	}
 }
