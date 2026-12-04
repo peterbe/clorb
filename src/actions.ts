@@ -26,6 +26,7 @@ import {
 	runOrb,
 	stopOrb,
 	warn,
+	yellow,
 } from "./utils";
 
 export async function clorb(name?: string, orbName?: string): Promise<void> {
@@ -46,7 +47,7 @@ export async function clorb(name?: string, orbName?: string): Promise<void> {
 	let destination = await getOrbNameFromName(finalName);
 
 	if (currentOrbs[finalName]) {
-		console.error(`There is already a clorb named ${bold(finalName)}`);
+		console.log(yellow(`There is already a clorb named ${bold(finalName)}`));
 		console.log(""); // additional space
 		destination = finalName;
 	} else {
