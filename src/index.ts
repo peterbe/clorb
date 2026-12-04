@@ -3,7 +3,7 @@
 import { Command } from "commander";
 
 import { version } from "../package.json";
-import { clorb, installXbar, list, purge, stop, xbar } from "./actions";
+import { clorb, installXbar, list, purge, shellCompletion, stop, xbar } from "./actions";
 import { upgrade } from "./upgrade";
 import { error } from "./utils";
 
@@ -54,10 +54,22 @@ program
 
 program
 	.command("_install_xbar")
+	.alias("_install-xbar")
 	.description("Install the clorb plugin for xbar")
 	.option("--debug", "Debug mode (shows traceback)")
 	.action(async (options: { debug: boolean }) => {
 		wrap(installXbar(), options.debug);
+	});
+
+program
+	.command("_shell_completion")
+	.alias("_shell-completion")
+	.description("Install shell completion for clorb")
+	.option("--debug", "Debug mode (shows traceback)")
+	.argument("[search]", "Search input")
+	.option("--list", "List all options")
+	.action(async (search: string, options: { debug: boolean; list: boolean }) => {
+		wrap(shellCompletion({ search, program, list: options.list }), options.debug);
 	});
 
 program
