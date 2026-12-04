@@ -73,6 +73,16 @@ less install.sh
 bash install.sh
 ```
 
+### Shell completion
+
+Add:
+
+```sh
+source <(clorb _shell-completion)
+```
+
+to your `.bashrc` or `.zshrc` file.
+
 ## Other commands
 
 ### Install the latest version of clorb (if necessary)
