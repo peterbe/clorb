@@ -3,7 +3,7 @@ import { chmod, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 
-import { confirm, input } from "@inquirer/prompts";
+import { checkbox, confirm, input } from "@inquirer/prompts";
 import type { Command } from "commander";
 import { formatDistance } from "date-fns";
 import ora from "ora";
@@ -167,7 +167,7 @@ export async function stop() {
 	const memory = await getMemory();
 	const clorbs = Object.keys(orbs);
 	if (clorbs.length === 0) {
-		console.log("No clorbs found");
+		console.log("No running orbs");
 		return;
 	}
 
@@ -178,17 +178,21 @@ export async function stop() {
 		return dateB.getTime() - dateA.getTime();
 	});
 
-	const toStop: string[] = [];
+	console.log(bold("Orbs currently running:"));
 	for (const orbName of clorbs) {
 		const orb = orbs[orbName];
 		if (orb) {
 			const metadata = memory[orbName];
 			prettyPrintOrb(orb, metadata);
-			if (await askBoolean(`Do you want to stop the orb ${italic(orbName)}?`)) {
-				toStop.push(orbName);
-			}
 		}
 	}
+
+	console.log(""); // some space between
+	const toStop = await checkbox({
+		message: "Select which ones to stop",
+		choices: [...clorbs.map((orbName) => ({ name: orbName, value: orbName }))],
+	});
+
 	if (toStop.length) {
 		const spinner = ora(`Stopping ${toStop.length} orb${toStop.length === 1 ? "" : "s"}`).start();
 		for (const orbName of toStop) {
