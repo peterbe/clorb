@@ -118,6 +118,16 @@ to your `.bashrc` or `.zshrc` file.
 This should create a file called `~/Library/Application Support/xbar/plugins/clorb.1m.sh`
 which should get picked up by your [xbar](https://xbarapp.com/).
 
+## About screen
+
+```text
+➜ clorb _about
+```
+
+Looks like this:
+
+![clorb about screen](docs/clorb-about-screen.png)
+
 ## Dev
 
 ```sh
