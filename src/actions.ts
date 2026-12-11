@@ -337,4 +337,31 @@ export async function about() {
 	console.log(LOGO);
 	console.log("clorb - Clone Orbstack VMs");
 	console.log("Version:", version);
+	console.log("");
+
+	const memory = await getMemory();
+	const currentOrbs = await getCurrentOrbs();
+	const defaultOrbName = await getDefaultOrbName();
+
+	console.log(
+		`You currently have ${Object.keys(currentOrbs).length} orb${Object.keys(currentOrbs).length === 1 ? "" : "s"}.`,
+	);
+	const notInMemory = Object.keys(currentOrbs).filter(
+		(name) => !memory[name] && name !== defaultOrbName,
+	);
+	if (notInMemory.length > 0) {
+		console.log(
+			`${notInMemory.length} orb${notInMemory.length === 1 ? "" : "s"} created outside of clorb`,
+		);
+	}
+	if (Object.keys(memory).length > 0) {
+		const oldest = Object.entries(memory).sort(
+			(a, b) => new Date(a[1].date).getTime() - new Date(b[1].date).getTime(),
+		)[0];
+		if (oldest) {
+			console.log(
+				`Oldest orb in memory: ${oldest[0]} (created at ${formatDistance(new Date(oldest[1].date), new Date())})`,
+			);
+		}
+	}
 }
