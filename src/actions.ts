@@ -8,7 +8,9 @@ import type { Command } from "commander";
 import { formatDistance } from "date-fns";
 import ora from "ora";
 
+import { version } from "../package.json";
 import { CLORB_PREFIX } from "./constants";
+import { LOGO } from "./logo";
 import { forgetClone, getMemory, type Memory, rememberClone } from "./memory";
 import completionBashScript from "./shell-completion.sh" with { type: "text" };
 import {
@@ -329,4 +331,10 @@ export async function shellCompletion({
 	} else {
 		console.log(completionBashScript);
 	}
+}
+
+export async function about() {
+	console.log(LOGO);
+	console.log("clorb - Clone Orbstack VMs");
+	console.log("Version:", version);
 }

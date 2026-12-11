@@ -3,7 +3,7 @@
 import { Command } from "commander";
 
 import { version } from "../package.json";
-import { clorb, installXbar, list, purge, shellCompletion, stop, xbar } from "./actions";
+import { about, clorb, installXbar, list, purge, shellCompletion, stop, xbar } from "./actions";
 import { upgrade } from "./upgrade";
 import { error } from "./utils";
 
@@ -78,6 +78,14 @@ program
 	.option("--debug", "Debug mode (shows traceback)")
 	.action(async (options: { debug: boolean }) => {
 		wrap(upgrade(), options.debug);
+	});
+
+program
+	.command("_about")
+	.description("Show information about clorb")
+	.option("--debug", "Debug mode (shows traceback)")
+	.action(async (options: { debug: boolean }) => {
+		wrap(about(), options.debug);
 	});
 
 program.parse();
