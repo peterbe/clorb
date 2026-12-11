@@ -3,7 +3,14 @@
 import { Command } from "commander";
 
 import { version } from "../package.json";
-import { about, clorb, installXbar, list, purge, shellCompletion, stop, xbar } from "./actions";
+import { about } from "./actions/about";
+import { clorb } from "./actions/clorb";
+import { installXbar } from "./actions/install-xbar";
+import { list } from "./actions/list";
+import { purge } from "./actions/purge";
+import { shellCompletion } from "./actions/shell-completion";
+import { stop } from "./actions/stop";
+import { xbar } from "./actions/xbar";
 import { upgrade } from "./upgrade";
 import { error } from "./utils";
 
