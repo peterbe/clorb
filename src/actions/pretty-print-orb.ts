@@ -3,7 +3,11 @@ import { formatDistance } from "date-fns";
 import type { Memory } from "../memory";
 import { formatBytes, grey, type Orb } from "../utils";
 
-export function prettyPrintOrb(orb: Orb, metadata?: Memory) {
+export function prettyPrintOrb(
+	orb: Orb,
+	metadata?: Memory,
+	{ prefix = "", suffix = "" }: { prefix?: string; suffix?: string } = {},
+) {
 	const state = orb.record.state;
 	let created = "";
 	if (metadata) {
@@ -14,7 +18,8 @@ export function prettyPrintOrb(orb: Orb, metadata?: Memory) {
 	if (orb.disk_size) {
 		size = `(${formatBytes(orb.disk_size)})`;
 	}
+	const start = `${prefix}${orb.record.name}`;
 	console.log(
-		`${orb.record.name.padEnd(60)} ${state.padEnd(10)} ${grey(created.padEnd(20))} ${grey(size)}`,
+		`${start.padEnd(60)} ${state.padEnd(10)} ${grey(created.padEnd(20))} ${grey(size)}${suffix}`,
 	);
 }
