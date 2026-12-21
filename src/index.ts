@@ -40,8 +40,9 @@ program
 	.command("_stop")
 	.description("Interactively stop all Orbstack VMs that are running")
 	.option("--debug", "Debug mode (shows traceback)")
-	.action(async (options: { debug: boolean }) => {
-		wrap(stop(), options.debug);
+	.argument("[names...]", "only consider these orbs")
+	.action(async (names: string[], options: { debug: boolean }) => {
+		wrap(stop(names), options.debug);
 	});
 
 program

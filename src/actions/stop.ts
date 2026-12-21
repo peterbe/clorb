@@ -5,14 +5,18 @@ import { getMemory } from "../memory";
 import { bold, getCurrentOrbs, stopOrb } from "../utils";
 import { prettyPrintOrb } from "./pretty-print-orb";
 
-export async function stop() {
+export async function stop(specifiedNames: string[] = []) {
 	const orbs = Object.fromEntries(
 		Object.entries(await getCurrentOrbs()).filter(([, orb]) => orb.record.state === "running"),
 	);
 	const memory = await getMemory();
-	const clorbs = Object.keys(orbs);
+	const clorbs = Object.keys(orbs).filter(
+		(name) => specifiedNames.length === 0 || specifiedNames.includes(name),
+	);
 	if (clorbs.length === 0) {
-		console.log("No running orbs");
+		console.log(
+			specifiedNames.length ? "None of the specified orbs are running" : "No running orbs",
+		);
 		return;
 	}
 
@@ -35,7 +39,13 @@ export async function stop() {
 	console.log(""); // some space between
 	const toStop = await checkbox({
 		message: "Select which ones to stop",
-		choices: [...clorbs.map((orbName) => ({ name: orbName, value: orbName }))],
+		choices: [
+			...clorbs.map((orbName) => ({
+				name: orbName,
+				value: orbName,
+				checked: specifiedNames.length > 0,
+			})),
+		],
 	});
 
 	if (toStop.length) {
