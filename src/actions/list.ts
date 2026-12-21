@@ -4,9 +4,11 @@ import { bold, getCurrentOrbs, getDefaultOrbName } from "../utils";
 import { prettyPrintOrb } from "./pretty-print-orb";
 
 export async function list() {
-	const orbs = await getCurrentOrbs();
-	const defaultOrbName = await getDefaultOrbName();
-	const memory = await getMemory();
+	const [orbs, defaultOrbName, memory] = await Promise.all([
+		getCurrentOrbs(),
+		getDefaultOrbName(),
+		getMemory(),
+	]);
 	const clorbs = Object.keys(orbs).filter((name) => name.startsWith(CLORB_PREFIX));
 	if (clorbs.length === 0) {
 		console.log("No clorbs found");
