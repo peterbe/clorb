@@ -31,8 +31,9 @@ program
 	.command("_purge")
 	.description("Interactively purge all Orbstack VMs created with clorb")
 	.option("--debug", "Debug mode (shows traceback)")
-	.action(async (options: { debug: boolean }) => {
-		wrap(purge(), options.debug);
+	.argument("[names...]", "only consider these orbs")
+	.action(async (names: string[], options: { debug: boolean }) => {
+		wrap(purge(names), options.debug);
 	});
 
 program
