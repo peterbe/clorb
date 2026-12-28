@@ -8,15 +8,24 @@ permissions:
 
 jobs:
   compile:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.target.os }}
+    defaults:
+      run:
+        # Windows defaults to PowerShell, which lacks `time` and `ls -l`
+        shell: bash
     strategy:
       matrix:
         target:
-          - asset_name: clorb-linux-arm64
-          - asset_name: clorb-linux-x64
-          - asset_name: clorb-windows-x64.exe
-          - asset_name: clorb-darwin-arm64
-          - asset_name: clorb-darwin-x64
+          - os: ubuntu-24.04-arm
+            asset_name: clorb-linux-arm64
+          - os: ubuntu-latest
+            asset_name: clorb-linux-x64
+          - os: windows-latest
+            asset_name: clorb-windows-x64.exe
+          - os: macos-latest
+            asset_name: clorb-darwin-arm64
+          - os: macos-26-intel
+            asset_name: clorb-darwin-x64
 
     steps:
       - uses: actions/checkout@v7
