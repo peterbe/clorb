@@ -1,22 +1,36 @@
 name: Compile
 
+# Because it's money and time expensive to start one operating system
+# for every target OS, we now only run this on pushes to main.
 on:
-  pull_request:
+  # pull_request:  # temporarily uncomment to debug in pull requests
+  push:
+    branches:
+      - main
 
 permissions:
   contents: read
 
 jobs:
   compile:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.target.os }}
+    defaults:
+      run:
+        # Windows defaults to PowerShell, which lacks `time` and `ls -l`
+        shell: bash
     strategy:
       matrix:
         target:
-          - asset_name: clorb-linux-arm64
-          - asset_name: clorb-linux-x64
-          - asset_name: clorb-windows-x64.exe
-          - asset_name: clorb-darwin-arm64
-          - asset_name: clorb-darwin-x64
+          - os: ubuntu-24.04-arm
+            asset_name: clorb-linux-arm64
+          - os: ubuntu-latest
+            asset_name: clorb-linux-x64
+          - os: windows-latest
+            asset_name: clorb-windows-x64.exe
+          - os: macos-latest
+            asset_name: clorb-darwin-arm64
+          - os: macos-26-intel
+            asset_name: clorb-darwin-x64
 
     steps:
       - uses: actions/checkout@v7
@@ -27,3 +41,6 @@ jobs:
         run: |
           ls -l out/${{ matrix.target.asset_name }}
           ls -lh out/${{ matrix.target.asset_name }}
+      - name: run it
+        run: |
+          ./out/${{ matrix.target.asset_name }} --version
