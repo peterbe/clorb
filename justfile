@@ -5,11 +5,7 @@ dev:
 build:
     bun run build
 
-ship: build linux-build
-
-linux-build:
-    bun build src/index.ts --target=bun --outfile ./out/clorb-linux-x64-modern --compile --minify --sourcemap --bytecode --target=bun-linux-x64-modern
-    bun build src/index.ts --target=bun --outfile ./out/clorb-linux-arm64 --compile --minify --sourcemap --bytecode --target=bun-linux-arm64
+ship: build
 
 check:
     bun check
