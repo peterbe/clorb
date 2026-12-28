@@ -3,7 +3,7 @@ name: Compile
 # Because it's money and time expensive to start one operating system
 # for every target OS, we now only run this on pushes to main.
 on:
-  pull_request: # temporarily uncomment to debug in pull requests
+  # pull_request: # temporarily uncomment to debug in pull requests
   push:
     branches:
       - main
