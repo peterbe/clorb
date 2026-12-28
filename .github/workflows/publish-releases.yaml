@@ -36,7 +36,7 @@ jobs:
       - run: bun install
       - name: Build
         run: |
-          bun compile src/index.ts --production --outfile out/${{ matrix.target.asset_name }}
+          bun compile src/index.ts --production --trim --outfile out/${{ matrix.target.asset_name }}
 
       - name: Upload binaries to release
         uses: svenstaro/upload-release-action@v2
