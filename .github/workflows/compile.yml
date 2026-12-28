@@ -36,3 +36,6 @@ jobs:
         run: |
           ls -l out/${{ matrix.target.asset_name }}
           ls -lh out/${{ matrix.target.asset_name }}
+      - name: run it
+        run: |
+          ./out/${{ matrix.target.asset_name }} --version
