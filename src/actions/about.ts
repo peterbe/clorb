@@ -28,8 +28,9 @@ export async function about() {
 			`${notInMemory.length} orb${notInMemory.length === 1 ? "" : "s"} created outside of clorb`,
 		);
 	}
-	if (Object.keys(memory).length > 0) {
-		const oldest = Object.entries(memory).sort(
+	const existingInMemory = Object.entries(memory).filter(([name]) => currentOrbs[name]);
+	if (existingInMemory.length > 0) {
+		const oldest = existingInMemory.sort(
 			(a, b) => new Date(a[1].date).getTime() - new Date(b[1].date).getTime(),
 		)[0];
 		if (oldest) {
