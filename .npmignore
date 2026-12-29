@@ -4,3 +4,6 @@ out/
 dummy*
 .DS_Store
 .vscode
+
+test/
+.fake-orbctl.json

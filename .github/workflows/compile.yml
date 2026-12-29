@@ -39,7 +39,6 @@ jobs:
       - run: time bun compile src/index.ts --production --trim --outfile out/${{ matrix.target.asset_name }}
       - name: inspect build size
         run: |
-          ls -l out/${{ matrix.target.asset_name }}
           ls -lh out/${{ matrix.target.asset_name }}
       - name: run it
         run: |

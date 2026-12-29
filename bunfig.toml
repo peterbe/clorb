@@ -7,3 +7,6 @@ sortPackageJson = true
 
 [lint.rules]
 "import/no-unused-modules" = "error" # or "warn"
+
+[test]
+preload = ["./test/setup.ts"]
