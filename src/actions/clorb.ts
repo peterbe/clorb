@@ -1,7 +1,9 @@
+import { spawn } from "node:child_process";
+
 import { input } from "@inquirer/prompts";
 import ora from "ora";
 
-import { CLORB_PREFIX } from "../constants";
+import { CLORB_PREFIX, ORBCTL_COMMAND } from "../constants";
 import { rememberClone } from "../memory";
 import {
 	bold,
@@ -62,9 +64,31 @@ export async function clorb(name?: string, orbName?: string): Promise<void> {
 		}
 	}
 
-	console.log(`To go into this orb, use:\n\n\t${bold(`orbctl run -m ${destination}`)}`);
+	if (await askBoolean("Run this Orb now?")) {
+		await connect(destination);
+	} else {
+		console.log(`To go into this orb, use:\n\n\t${bold(`orbctl run -m ${destination}`)}`);
 
-	console.log("");
+		console.log("");
+	}
+}
+
+/**
+ * Open an interactive shell in the orb, and exit with its exit code once it ends.
+ * The promise never resolves on success, so the caller can't exit while the shell is open.
+ */
+function connect(orbName: string): Promise<never> {
+	return new Promise((_, reject) => {
+		// "inherit" connects orbctl directly to this terminal, so prompts, colors,
+		// and full-screen programs such as vim all work.
+		const child = spawn(ORBCTL_COMMAND, ["run", "-m", orbName], { stdio: "inherit" });
+
+		// Let the orb handle Ctrl+C instead of ending this program first.
+		process.on("SIGINT", () => {});
+
+		child.on("error", reject);
+		child.on("exit", (code) => process.exit(code ?? 1));
+	});
 }
 
 async function askToRunOrb(orbName: string): Promise<void> {
