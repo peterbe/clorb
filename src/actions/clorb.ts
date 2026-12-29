@@ -36,8 +36,15 @@ export async function clorb(name?: string, orbName?: string): Promise<void> {
 	const finalName = name || interactiveName;
 	let destination = await getOrbNameFromName(finalName);
 
+	let wasAlreadyRunning = false;
+
 	if (currentOrbs[finalName]) {
-		console.log(yellow(`There is already a clorb named ${bold(finalName)}`));
+		wasAlreadyRunning = currentOrbs[finalName].record.state === "running";
+		if (wasAlreadyRunning) {
+			console.log(green(`There is already a clorb named ${bold(finalName)}`));
+		} else {
+			console.log(yellow(`There is already a clorb named ${bold(finalName)}`));
+		}
 		console.log(""); // additional space
 		destination = finalName;
 	} else {
@@ -64,7 +71,7 @@ export async function clorb(name?: string, orbName?: string): Promise<void> {
 		}
 	}
 
-	if (await askBoolean("Run this Orb now?")) {
+	if (wasAlreadyRunning || (await askBoolean("Run this Orb now?"))) {
 		await connect(destination);
 	} else {
 		console.log(`To go into this orb, use:\n\n\t${bold(`orbctl run -m ${destination}`)}`);
