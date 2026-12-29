@@ -1,6 +1,6 @@
 {
 	"name": "@peterbe/clorb",
-	"version": "0.0.22",
+	"version": "0.1.0",
 	"description": "A CLI tool for cloning Orbstack VMs",
 	"keywords": [
 		"cli",
