@@ -1,0 +1,32 @@
+name: Test install
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  test-install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest
+          - ubuntu-24.04-arm
+          - macos-latest
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Install with curl (as in README)
+        run: curl -fsSL https://raw.githubusercontent.com/peterbe/clorb/main/install.sh | bash
+
+      - name: Add ~/bin to PATH
+        run: echo "$HOME/bin" >> "$GITHUB_PATH"
+
+      - name: Test installed version
+        run: |
+          set -e
+          which clorb
+          clorb --version

@@ -1,7 +1,7 @@
 import { input } from "@inquirer/prompts";
 import kleur from "kleur";
 
-import { CLORB_PREFIX } from "./constants";
+import { CLORB_PREFIX, ORBCTL_COMMAND } from "./constants";
 
 export function bold(text: string): string {
 	return kleur.bold(text);
@@ -79,7 +79,7 @@ export type Orb = {
 };
 
 export async function getCurrentOrbs(): Promise<Record<string, Orb>> {
-	const { exitCode, stdout, stderr } = await run(["orbctl", "list", "-f", "json"]);
+	const { exitCode, stdout, stderr } = await run([ORBCTL_COMMAND, "list", "-f", "json"]);
 	if (exitCode !== 0) {
 		throw new Error(`Failed to get current orbs: ${stderr}`);
 	}
@@ -87,7 +87,13 @@ export async function getCurrentOrbs(): Promise<Record<string, Orb>> {
 
 	const result: Record<string, Orb> = {};
 	for (const orb of listInfo) {
-		const { exitCode, stdout, stderr } = await run(["orbctl", "info", orb.name, "-f", "json"]);
+		const { exitCode, stdout, stderr } = await run([
+			ORBCTL_COMMAND,
+			"info",
+			orb.name,
+			"-f",
+			"json",
+		]);
 		if (exitCode !== 0) {
 			throw new Error(`Failed to get current orbs: ${stderr}`);
 		}
@@ -99,6 +105,8 @@ export async function getCurrentOrbs(): Promise<Record<string, Orb>> {
 
 async function run(cmd: string[]): Promise<{ exitCode: number; stdout: string; stderr: string }> {
 	const proc = Bun.spawn(cmd, {
+		// The default is the environment as it was at startup, without later changes to process.env
+		env: process.env,
 		stdout: "pipe",
 		stderr: "pipe", // default is "inherit", so set this explicitly
 	});
@@ -122,7 +130,7 @@ export async function getExecutablePath(name: string): Promise<string> {
 }
 
 export async function getDefaultOrbName(): Promise<string> {
-	const { exitCode, stdout, stderr } = await run(["orbctl", "default"]);
+	const { exitCode, stdout, stderr } = await run([ORBCTL_COMMAND, "default"]);
 	if (exitCode !== 0) {
 		throw new Error(`Failed to get default orb name: ${stderr}`);
 	}
@@ -131,20 +139,20 @@ export async function getDefaultOrbName(): Promise<string> {
 
 export async function runOrb(orbName: string): Promise<void> {
 	if (!orbName) throw new Error("Orb name is required");
-	const { exitCode, stderr } = await run(["orbctl", "run", "-m", orbName]);
+	const { exitCode, stderr } = await run([ORBCTL_COMMAND, "run", "-m", orbName]);
 	if (exitCode !== 0) {
 		throw new Error(`Failed to run orb: ${stderr}`);
 	}
 }
 
 export async function deleteOrb(orbName: string): Promise<void> {
-	const { exitCode, stderr } = await run(["orbctl", "delete", orbName]);
+	const { exitCode, stderr } = await run([ORBCTL_COMMAND, "delete", orbName]);
 	if (exitCode !== 0) {
 		throw new Error(`Failed to delete orb: ${stderr}`);
 	}
 }
 export async function stopOrb(orbName: string, byForce = false): Promise<void> {
-	const cmd = ["orbctl", "stop", orbName];
+	const cmd = [ORBCTL_COMMAND, "stop", orbName];
 	if (byForce) {
 		cmd.push("--force");
 	}
@@ -182,7 +190,7 @@ export async function interactiveInput(message: string): Promise<string> {
 }
 
 export async function cloneOrb(source: string, destination: string, debug = false): Promise<void> {
-	const { exitCode, stdout, stderr } = await run(["orbctl", "clone", source, destination]);
+	const { exitCode, stdout, stderr } = await run([ORBCTL_COMMAND, "clone", source, destination]);
 	if (exitCode !== 0) {
 		throw new Error(`Failed to clone orb: ${stderr}`);
 	}

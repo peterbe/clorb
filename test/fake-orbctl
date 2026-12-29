@@ -1,0 +1,245 @@
+#!/usr/bin/env bash
+#
+# A stand-in for `orbctl`, for use in tests. Requires `jq`.
+#
+# It never touches OrbStack. All state is kept in a JSON file, which is created
+# with a single running machine, `my-default-orb`, the first time it's needed.
+# The file is `.fake-orbctl.json` in the current directory, unless overridden
+# with the environment variable FAKE_ORBCTL_STATE.
+#
+# Supported commands:
+#
+#   fake-orbctl list -f json
+#   fake-orbctl info <name> -f json
+#   fake-orbctl default [name]
+#   fake-orbctl run -m <name> [command...]   (starts the machine, runs nothing)
+#   fake-orbctl stop <name>... [--force]
+#   fake-orbctl delete <name>... [--force]
+#   fake-orbctl clone <source> <destination>
+
+# Written to work with the old bash 3.2 that ships with macOS.
+set -euo pipefail
+
+STATE_FILE="${FAKE_ORBCTL_STATE:-.fake-orbctl.json}"
+
+die() {
+	echo "$*" >&2
+	exit 1
+}
+
+# Query the state. Arguments are passed on to jq.
+query() {
+	jq "$@" "$STATE_FILE"
+}
+
+# Replace the state with the output of a jq program.
+update() {
+	local tmp
+	tmp="$(mktemp "$STATE_FILE.XXXXXX")"
+	if ! jq "$@" "$STATE_FILE" >"$tmp"; then
+		rm -f "$tmp"
+		die "failed to update $STATE_FILE"
+	fi
+	mv "$tmp" "$STATE_FILE"
+}
+
+create_state() {
+	cat >"$STATE_FILE" <<-'JSON'
+		{
+		  "default": "my-default-orb",
+		  "next_number": 2,
+		  "machines": [
+		    {
+		      "id": "01FAKE00000000000000000001",
+		      "name": "my-default-orb",
+		      "image": {
+		        "distro": "ubuntu",
+		        "version": "noble",
+		        "arch": "arm64",
+		        "variant": "default"
+		      },
+		      "config": {
+		        "isolated": false,
+		        "forward_ssh_agent": true,
+		        "isolate_network": false,
+		        "default_username": "fakeuser",
+		        "http_port": 0,
+		        "https_port": 0
+		      },
+		      "os_release": {
+		        "name": "Ubuntu",
+		        "version_id": "24.04",
+		        "pretty_name": "Ubuntu 24.04.4 LTS"
+		      },
+		      "builtin": false,
+		      "state": "running",
+		      "disk_size": 2434650112,
+		      "ip4": "192.168.139.1",
+		      "ip6": "fd07:b51a:cc66::1"
+		    }
+		  ]
+		}
+	JSON
+}
+
+machine_exists() {
+	query -e --arg name "$1" 'any(.machines[]; .name == $name)' >/dev/null
+}
+
+require_machine() {
+	machine_exists "$1" || die "machine not found: '$1'"
+}
+
+# Splits arguments into the NAMES array and the FORMAT variable. --force is accepted but
+# makes no difference here.
+parse_args() {
+	NAMES=()
+	FORMAT="text"
+	while [ $# -gt 0 ]; do
+		case "$1" in
+			-f | --format)
+				# For `stop` and `delete`, -f means --force
+				if [ "$1" = "-f" ] && { [ "$COMMAND" = "stop" ] || [ "$COMMAND" = "delete" ]; }; then
+					:
+				else
+					[ $# -ge 2 ] || die "flag needs an argument: $1"
+					FORMAT="$2"
+					shift
+				fi
+				;;
+			--force) ;;
+			-*) die "fake-orbctl $COMMAND: unsupported flag: $1" ;;
+			*) NAMES+=("$1") ;;
+		esac
+		shift
+	done
+}
+
+require_names() {
+	[ "${#NAMES[@]}" -eq "$1" ] || die "accepts $1 arg(s), received ${#NAMES[@]}"
+}
+
+require_json() {
+	[ "$FORMAT" = "json" ] || die "fake-orbctl $COMMAND: only '-f json' is supported"
+}
+
+cmd_list() {
+	parse_args "$@"
+	require_names 0
+	require_json
+	query '.machines | sort_by(.name)'
+}
+
+cmd_info() {
+	parse_args "$@"
+	require_names 1
+	require_json
+	require_machine "${NAMES[0]}"
+	# Like the real one, ip4 and ip6 are only there when the machine is running.
+	query --arg name "${NAMES[0]}" '
+		.machines[]
+		| select(.name == $name)
+		| {record: del(.disk_size, .ip4, .ip6), disk_size}
+			+ (if has("ip4") then {ip4, ip6} else {} end)
+			+ {snapshots_supported: true}
+	'
+}
+
+cmd_default() {
+	parse_args "$@"
+	if [ "${#NAMES[@]}" -gt 0 ]; then
+		require_names 1
+		require_machine "${NAMES[0]}"
+		update --arg name "${NAMES[0]}" '.default = $name'
+	else
+		query -er '.default // empty' || die "no default machine"
+	fi
+}
+
+cmd_run() {
+	local name=""
+	while [ $# -gt 0 ]; do
+		case "$1" in
+			-m | --machine)
+				[ $# -ge 2 ] || die "flag needs an argument: $1"
+				name="$2"
+				shift 2
+				;;
+			-*) die "fake-orbctl run: unsupported flag: $1" ;;
+			*) break ;; # the rest is the command to run, which is ignored
+		esac
+	done
+	if [ -z "$name" ]; then
+		name="$(cmd_default)"
+	fi
+	require_machine "$name"
+	update --arg name "$name" '
+		.next_number as $n
+		| (.machines[] | select(.name == $name and .state != "running")) |= (
+			.state = "running"
+			| .ip4 = "192.168.139.\($n)"
+			| .ip6 = "fd07:b51a:cc66::\($n)"
+		)
+		| .next_number += 1
+	'
+}
+
+cmd_stop() {
+	parse_args "$@"
+	# The real one stops all of OrbStack when no names are given.
+	[ "${#NAMES[@]}" -gt 0 ] || die "fake-orbctl stop: a machine name is required"
+	local name
+	for name in "${NAMES[@]}"; do
+		require_machine "$name"
+		update --arg name "$name" '
+			(.machines[] | select(.name == $name)) |= (.state = "stopped" | del(.ip4, .ip6))
+		'
+	done
+}
+
+cmd_delete() {
+	parse_args "$@"
+	[ "${#NAMES[@]}" -gt 0 ] || die "fake-orbctl delete: a machine name is required"
+	local name
+	for name in "${NAMES[@]}"; do
+		require_machine "$name"
+		update --arg name "$name" '
+			.machines |= map(select(.name != $name))
+			| if .default == $name then .default = null else . end
+		'
+	done
+}
+
+cmd_clone() {
+	parse_args "$@"
+	require_names 2
+	require_machine "${NAMES[0]}"
+	if machine_exists "${NAMES[1]}"; then
+		die "machine already exists: '${NAMES[1]}'"
+	fi
+	# Like the real one, the new machine is stopped.
+	local id
+	id="$(printf '01FAKE%020d' "$(query .next_number)")"
+	update --arg source "${NAMES[0]}" --arg name "${NAMES[1]}" --arg id "$id" '
+		.machines += [
+			.machines[]
+			| select(.name == $source)
+			| .id = $id
+			| .name = $name
+			| .state = "stopped"
+			| del(.ip4, .ip6)
+		]
+		| .next_number += 1
+	'
+}
+
+[ $# -gt 0 ] || die "usage: fake-orbctl <command>"
+COMMAND="$1"
+shift
+
+[ -e "$STATE_FILE" ] || create_state
+
+case "$COMMAND" in
+	list | info | default | run | stop | delete | clone) "cmd_$COMMAND" "$@" ;;
+	*) die "fake-orbctl: unsupported command: $COMMAND" ;;
+esac
